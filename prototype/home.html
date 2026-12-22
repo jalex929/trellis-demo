@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="midnight" data-scene="live">
+<head>
+<script src="../demo/student_work.js"></script>
+<script src="../demo/demo_boot.js"></script>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Trellis</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;600;700&family=JetBrains+Mono:wght@400;600&family=Fraunces:wght@600;700&family=Nunito:wght@400;700&family=Orbitron:wght@600;700&family=Rajdhani:wght@500;700&family=Inter:wght@400;700&family=Fredoka:wght@400;600;700&family=Outfit:wght@400;600;700&family=Quicksand:wght@500;700&family=Bebas+Neue&display=swap" rel="stylesheet">
+<script src="../src/client/theme_boot.js"></script>
+<link rel="stylesheet" href="themes.css">
+<link rel="stylesheet" href="app.css">
+<link rel="stylesheet" href="home.css">
+<link rel="stylesheet" href="schedule.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="top">
+  <a class="brand" href="home.html"><svg class="brand-mark" viewBox="0 0 40 40" aria-hidden="true" focusable="false"><rect width="40" height="40" rx="10" fill="var(--brand-tile, var(--accent))"/><g fill="var(--brand-ink, var(--accent-ink))"><rect x="16.4" y="19.6" width="3.2" height="13.4" rx="1.2"/><rect x="20.6" y="26.4" width="3.2" height="6.6" rx="1.2"/><path d="M19.6 17.8 C19.2 12 15.4 8.2 9.6 7.8 C10 13.6 13.8 17.4 19.6 17.8 Z"/><path d="M20.6 24.6 C21 18.8 24.8 15 30.6 14.6 C30.2 20.4 26.4 24.2 20.6 24.6 Z"/></g></svg><span class="brand-name">trellis</span></a>
+  <span class="spacer"></span>
+  <div class="hmenu" id="hmenu" hidden>
+    <button class="iconbtn" type="button" id="hmenu-btn" aria-label="Menu" title="Menu" aria-controls="hmenu-list" aria-expanded="false">&#9776;</button>
+    <ul class="hmenu-list" id="hmenu-list" hidden>
+      <li><button type="button" id="to-docs">Docs</button></li>
+      <li><button type="button" id="to-history">Edit history</button></li>
+      <li class="teacher-only" hidden><a id="to-teach" href="teach.html">Teacher dashboard</a></li>
+      <li class="teacher-only" hidden><a id="to-companion" href="companion.html" target="g1s-companion">Open teacher companion</a></li>
+    </ul>
+  </div>
+  <button class="iconbtn" id="open-settings" aria-label="Settings" title="Settings" aria-controls="drawer" aria-expanded="false">&#9881;</button>
+</header>
+
+<main class="wrap shell" id="main" tabindex="-1">
+  <div class="loading" id="loading" role="status">Loading your studio...</div>
+
+  <section class="screen" id="screen-signup" hidden aria-labelledby="signup-h">
+    <div class="split">
+      <div class="panel signup-card">
+        <div class="label">Welcome to studio</div>
+        <h1 id="signup-h">Pick your codename</h1>
+        <p class="lede">This is the name classmates see on your plants and the XP board. Classmates never see your real name.</p>
+        <div class="notice" id="signup-msg" role="alert" hidden></div>
+        <form id="signup-form" novalidate>
+          <label for="class-code" class="field-label">Class code</label>
+          <div class="field">
+            <input id="class-code" name="class-code" type="text" maxlength="8" autocomplete="off" autocapitalize="characters" spellcheck="false"
+              aria-describedby="class-hint class-err" placeholder="ABC234" class="code-input">
+          </div>
+          <p class="field-hint" id="class-hint">Your instructor will give your class this code. It puts you on the right class list.</p>
+          <div class="field-err" id="class-err" role="status"></div>
+          <label for="nick" class="field-label">Codename</label>
+          <div class="field">
+            <input id="nick" name="nick" type="text" maxlength="16" autocomplete="off" autocapitalize="off" spellcheck="false"
+              aria-describedby="nick-hint nick-err" placeholder="PixelFern">
+            <span class="count" id="nick-count" aria-hidden="true">0/16</span>
+          </div>
+          <button class="btn roll-btn" type="button" id="roll-name"><span class="die" aria-hidden="true">&#9860;</span> Roll a name</button>
+          <ul class="rules" id="nick-hint" aria-live="polite">
+            <li data-rule="len">3 to 16 characters</li>
+            <li data-rule="chars">Letters, numbers and underscores only</li>
+          </ul>
+          <div class="field-err" id="nick-err" role="status"></div>
+          <button class="btn primary big" type="submit" id="signup-go">Send to your instructor</button>
+        </form>
+        <ul class="fine">
+          <li><b>Keep it school-appropriate.</b> Your instructor approves every codename before it goes live.</li>
+          <li><b>Your work is saved for your instructor.</b> Your code, answers and activity in studio are saved so your instructor can see your progress.</li>
+        </ul>
+      </div>
+      <div class="signup-art" aria-hidden="true">
+        <div class="art-row" id="signup-art"></div>
+        <p class="art-cap">Every skill starts as a seedling. Master it to find out what it grows into.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="screen" id="screen-waiting" hidden aria-labelledby="wait-h">
+    <div class="panel wait-card">
+      <div class="wait-plant" id="wait-plant" aria-hidden="true"></div>
+      <div class="wait-text">
+        <div class="label">Almost there</div>
+        <h1 id="wait-h">Waiting for your instructor to approve <span class="codename" id="wait-name"></span></h1>
+        <p class="lede">Your seed is planted. Keep this page open and it will move on by itself once your codename is approved.</p>
+        <p class="checking" role="status" aria-live="polite"><span class="pulse" aria-hidden="true"></span><span id="wait-status">Checking every few seconds</span></p>
+        <button class="btn ghost" type="button" id="wait-change">Pick a different codename</button>
+      </div>
+    </div>
+  </section>
+
+  <section class="screen" id="screen-home" hidden aria-labelledby="home-h">
+    <div class="home-head">
+      <div class="greet">
+        <div class="label" id="home-date"></div>
+        <h1 id="home-h">Hi, <span id="home-name"></span></h1>
+        <p class="xp-stat" id="xp-stat"><span class="gem" aria-hidden="true"></span><span class="xp-num" id="xp" aria-hidden="true">0</span><span class="xp-unit" aria-hidden="true">XP</span><span class="sr" id="xp-sr">Total XP: 0</span></p>
+        <p class="lede">Pick up where you left off, or take care of your garden first.</p>
+      </div>
+      <div class="continue panel" id="continue"></div>
+    </div>
+
+    <form class="panel join-class" id="join-class" hidden novalidate>
+      <div>
+        <h2 class="join-h">Join your class</h2>
+        <p class="join-p">Type the class code your instructor gave your class so you show up on the right class list.</p>
+      </div>
+      <div class="join-row">
+        <label for="join-code" class="sr">Class code</label>
+        <input id="join-code" type="text" maxlength="8" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="ABC234" class="code-input">
+        <button class="btn primary" type="submit">Join</button>
+      </div>
+      <div class="join-msg" id="join-msg" role="status"></div>
+    </form>
+
+    <section class="panel group-spaces" id="group-spaces" hidden aria-labelledby="group-spaces-h"></section>
+    <form class="join-room" id="join-room" novalidate hidden>
+      <label for="room-code" class="join-room-l">Join a group room</label>
+      <input id="room-code" type="text" maxlength="8" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="Room code" class="code-input">
+      <button class="btn small" type="submit">Join</button>
+      <span class="join-room-msg" id="room-msg" role="status" aria-live="polite"></span>
+    </form>
+
+    <h2 class="sec-h" id="today-h">Today</h2>
+    <div class="today" id="today" aria-labelledby="today-h"></div>
+
+    <div class="sec-row"><h2 class="sec-h" id="garden-h">Your garden</h2><span class="sec-note" id="garden-hint">One plant per skill. Select a skill to see details and practice.</span><div class="garden-tools" id="garden-tools"></div></div>
+    <div class="garden-wrap panel">
+      <div class="garden-view" id="garden-view">
+        <div class="can-dock" id="can-dock"></div>
+        <button type="button" class="garden-pan prev" id="garden-prev" aria-label="Show earlier plants" aria-controls="garden-scroll" hidden>&#8249;</button>
+        <div class="garden-scroll" id="garden-scroll">
+          <div class="garden" id="garden" role="list" aria-labelledby="garden-h" aria-describedby="garden-hint"></div>
+        </div>
+        <button type="button" class="garden-pan next" id="garden-next" aria-label="Show more plants" aria-controls="garden-scroll" hidden>&#8250;</button>
+      </div>
+      <div class="garden-detail" id="garden-msg" aria-live="polite"></div>
+      <p class="sr" id="garden-live" role="status" aria-live="polite"></p>
+    </div>
+    <section class="panel recovery" id="recovery" hidden aria-live="polite"></section>
+    <section class="panel cleared-note" id="cleared-note" hidden role="status"></section>
+
+    <section class="panel board" id="board" hidden aria-labelledby="board-h"></section>
+
+    <h2 class="sec-h" id="path-h">Your path</h2>
+    <div class="path" aria-labelledby="path-h">
+      <div class="units" id="units"></div>
+      <p class="soon">More units are on the way.</p>
+    </div>
+  </section>
+  <section class="screen" id="screen-docs" hidden aria-labelledby="docs-h">
+    <button type="button" class="linkbtn eh-back" id="docs-back">&larr; Back to home</button>
+    <h1 id="docs-h">Docs</h1>
+    <p class="lede">Python ideas with small examples, grouped by concept. Search, or pick a topic.</p>
+    <div class="docs">
+      <nav class="docs-nav" aria-label="Docs topics">
+        <label class="field-label" for="docs-q">Search the docs</label>
+        <input id="docs-q" type="search" autocomplete="off" spellcheck="false" placeholder="for example: loop, f-string, %">
+        <div id="docs-toc"></div>
+      </nav>
+      <div class="docs-main" id="docs-main" aria-live="polite"></div>
+    </div>
+  </section>
+
+  <section class="screen" id="screen-history" hidden aria-labelledby="history-h">
+    <button type="button" class="linkbtn eh-back" id="history-back">&larr; Back to home</button>
+    <h1 id="history-h">Edit history</h1>
+    <p class="lede">Every question you have coded on this device, newest first. Open one to look back at your saved versions. To bring one back, open the question and use its History button.</p>
+    <div class="eh" id="history-list"></div>
+  </section>
+</main>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<div class="sick-scrim" id="sick-scrim" hidden></div>
+<div class="panel sick-modal" id="sick-modal" role="dialog" aria-modal="true" aria-labelledby="sick-h" aria-describedby="sick-body" hidden></div>
+
+<div class="sick-scrim plant-scrim" id="plant-scrim" hidden></div>
+<div class="panel plant-modal" id="plant-modal" role="dialog" aria-modal="true" aria-labelledby="pm-title" hidden>
+  <button type="button" class="pm-close" id="pm-close" aria-label="Close">&times;</button>
+  <div class="pm-body" id="garden-detail"></div>
+</div>
+
+<div class="sick-scrim" id="gold-scrim" hidden></div>
+<div class="panel sick-modal gold-modal" id="gold-modal" role="dialog" aria-modal="true" aria-labelledby="gold-h" aria-describedby="gold-body" hidden></div>
+
+<div class="scrim" id="scrim"></div>
+<aside class="drawer" id="drawer" aria-label="Settings" aria-hidden="true"></aside>
+
+<script src="../src/client/editor/highlight.js"></script>
+<script src="../src/client/settings.js"></script>
+<script src="../src/client/edit_history.js"></script>
+<script src="../src/shared/docs.js"></script>
+<script src="../src/client/codeify.js"></script>
+<script src="../src/shared/nickname.js"></script>
+<script src="../src/shared/name_roll.js"></script>
+<script src="../src/shared/catalog.js"></script>
+<script src="../src/shared/schedule.js"></script>
+<script src="plants.js"></script>
+<script src="../src/client/infected_popup.js"></script>
+<script src="../src/shared/class_board.js"></script>
+<script src="../demo/demo_units.js"></script>
+<script src="mock_api.js"></script>
+<script src="../demo/demo_after.js"></script>
+<script src="home.js"></script>
+</body>
+</html>

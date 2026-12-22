@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="midnight">
+<head>
+<script src="../demo/student_work.js"></script>
+<script src="../demo/demo_boot.js"></script>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lesson | Trellis</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;600;700&family=JetBrains+Mono:wght@400;600&family=Fraunces:wght@600;700&family=Nunito:wght@400;700&family=Orbitron:wght@600;700&family=Rajdhani:wght@500;700&family=Inter:wght@400;700&family=Fredoka:wght@400;600;700&family=Outfit:wght@400;600;700&family=Quicksand:wght@500;700&family=Bebas+Neue&display=swap" rel="stylesheet">
+<script src="../src/client/theme_boot.js"></script>
+<link rel="stylesheet" href="themes.css">
+<link rel="stylesheet" href="app.css">
+<link rel="stylesheet" href="mastery.css">
+<link rel="stylesheet" href="gold.css">
+<link rel="stylesheet" href="schedule.css">
+<link rel="stylesheet" href="breakdown.css">
+</head>
+<body>
+<header class="top">
+  <a class="brand" href="home.html" id="home-link"><svg class="brand-mark" viewBox="0 0 40 40" aria-hidden="true" focusable="false"><rect width="40" height="40" rx="10" fill="var(--brand-tile, var(--accent))"/><g fill="var(--brand-ink, var(--accent-ink))"><rect x="16.4" y="19.6" width="3.2" height="13.4" rx="1.2"/><rect x="20.6" y="26.4" width="3.2" height="6.6" rx="1.2"/><path d="M19.6 17.8 C19.2 12 15.4 8.2 9.6 7.8 C10 13.6 13.8 17.4 19.6 17.8 Z"/><path d="M20.6 24.6 C21 18.8 24.8 15 30.6 14.6 C30.2 20.4 26.4 24.2 20.6 24.6 Z"/></g></svg><span class="brand-name">trellis</span></a>
+  <span class="crumbs" id="crumbs"></span>
+  <span class="spacer"></span>
+  <a class="btn small ghost docs-link" id="docs-link" href="home.html?view=docs" target="g1s-docs">Docs</a>
+    <button class="iconbtn" id="open-settings" aria-label="Settings" title="Settings">&#9881;</button>
+</header>
+
+<main class="wrap">
+  <div class="head">
+    <div>
+      <div class="label" id="ex-label"></div>
+      <h1 id="ex-title">Loading...</h1>
+      <div class="sub" id="ex-sub"></div>
+    </div>
+    <span class="flag-marker" id="flag-marker" hidden>Flagged for review</span>
+  </div>
+
+  <section class="panel lrec" id="lesson-recovery" aria-live="polite" hidden></section>
+  <nav class="steps" id="steps" aria-label="Lesson steps" hidden>
+    <button type="button" data-phase="learn"><span class="n">1</span><span class="w">Learn</span></button>
+    <button type="button" data-phase="example"><span class="n">2</span><span class="w">Example</span></button>
+    <button type="button" data-phase="practice"><span class="n">3</span><span class="w">Practice</span></button>
+    <button type="button" data-phase="apply"><span class="n">4</span><span class="w">Apply</span><span class="lock" id="apply-lock">after Practice</span></button>
+  </nav>
+  <section class="phase" id="phase-learn" hidden></section>
+  <section class="phase" id="phase-example" hidden></section>
+  <section class="phase" id="phase-practice" hidden></section>
+  <section class="phase" id="phase-stuck" hidden></section>
+
+  <section class="panel review-cards" id="review-cards" hidden></section>
+
+  <div class="grid" id="phase-apply">
+    <aside class="side" data-pane="task">
+      <section class="panel">
+        <div class="panel-h"><span class="label">Your task</span></div>
+        <div class="panel-b task" id="task"></div>
+      </section>
+    </aside>
+
+    <div class="work">
+      <section class="panel" data-pane="code" id="apply-bench">
+      </section>
+      <section class="panel checks-panel" id="checks-panel">
+        <div class="panel-h"><span class="label">Skills in this exercise</span></div>
+        <div class="panel-b"><div class="skills" id="skills"></div></div>
+      </section>
+      <section class="panel review-panel" id="refresh-panel" hidden>
+        <div class="panel-h"><span class="label">Refresh a skill</span></div>
+        <div class="panel-b"><p class="refresh-intro">Quick reviews with a different example. Try them, then use the idea in your own code.</p><div class="refreshers" id="refreshers"></div></div>
+      </section>
+    </div>
+  </div>
+</main>
+
+<nav class="tabs" role="tablist" hidden>
+  <button role="tab" data-tab="task">Task</button>
+  <button role="tab" data-tab="code" aria-selected="true">Code</button>
+</nav>
+
+<div class="scrim" id="scrim"></div>
+<aside class="drawer" id="drawer" aria-label="Settings" aria-hidden="true"></aside>
+
+<script src="vendor/skulpt.min.js"></script>
+<script src="vendor/skulpt-stdlib.js"></script>
+<script src="../src/client/settings.js"></script>
+<script src="../src/client/demo_period.js"></script>
+<script src="../src/client/codeify.js"></script>
+<script src="../src/client/editor/highlight.js"></script>
+<script src="../src/client/editor/indent.js"></script>
+<script src="../src/client/editor/history.js"></script>
+<script src="../src/client/edit_history.js"></script>
+<script src="../src/client/editor/draft_sync.js"></script>
+<script src="../src/client/editor/code_editor.js"></script>
+<script src="../src/client/editor/bench_core.js"></script>
+<script src="../src/client/editor/powerups.js"></script>
+<script src="../src/client/editor/trace.js"></script>
+<script src="../src/client/breakdown/model.js"></script>
+<script src="../src/client/breakdown/view.js"></script>
+<script src="../src/shared/refreshers.js"></script>
+
+<script src="../src/client/review_cards.js"></script>
+<script src="../src/shared/code_import.js"></script>
+<script src="../src/client/code_import_ui.js"></script>
+<script src="../src/shared/checks.js"></script>
+<script src="../src/shared/catalog.js"></script>
+<script src="../src/shared/skill_use.js"></script>
+<script src="../src/shared/exercises.js"></script>
+<script src="../src/shared/mastery_versions.js"></script>
+<script src="../src/shared/mastery.js"></script>
+<script src="../src/content/lessons.js"></script>
+<script src="../src/content/lessons_u10.js"></script>
+<script src="../src/content/reviews.js"></script>
+<script src="../src/content/items.js"></script>
+<script src="../src/content/items_u10.js"></script>
+<script src="../src/content/item_variants_9_1.js"></script>
+<script src="../src/content/item_variants_9_2.js"></script>
+<script src="../src/content/item_variants_9_3.js"></script>
+<script src="../src/content/item_variants_9_4.js"></script>
+<script src="../src/content/item_variants_9_5.js"></script>
+<script src="../src/content/item_variants_u3b.js"></script>
+<script src="../src/content/item_variants_u3a.js"></script>
+<script src="../src/content/item_variants_u3d.js"></script>
+<script src="../src/content/item_variants_u3i.js"></script>
+<script src="../src/content/item_variants_u3p.js"></script>
+<script src="../src/content/item_variants_u5.js"></script>
+<script src="../src/content/item_variants_u7a.js"></script>
+<script src="../src/content/item_variants_u7b.js"></script>
+<script src="../src/content/item_variants_10_1.js"></script>
+<script src="../src/content/item_variants_10_2.js"></script>
+<script src="../src/content/item_variants_10_3.js"></script>
+<script src="../src/content/item_variants_10_4.js"></script>
+<script src="../src/content/item_variants_10_5.js"></script>
+<script src="../src/content/item_variants_10_6.js"></script>
+<script src="../src/content/item_variants.js"></script>
+<script src="../src/shared/variants.js"></script>
+<script src="../src/shared/adaptive.js"></script>
+<script src="../src/shared/scaffold.js"></script>
+<script src="../src/shared/supports.js"></script>
+<script src="../src/shared/baseline.js"></script>
+<script src="../src/shared/projects.js"></script>
+<script src="../src/shared/project_rules.js"></script>
+<script src="../src/shared/legacy_ids.js"></script>
+<script src="../src/content/set_items_u3b.js"></script>
+<script src="../src/content/set_items_u3p.js"></script>
+<script src="../src/content/set_items_u3a.js"></script>
+<script src="../src/content/set_items_u3d.js"></script>
+<script src="../src/content/set_items_u3i.js"></script>
+<script src="../src/content/set_items_u5.js"></script>
+<script src="../src/content/set_items_u7a.js"></script>
+<script src="../src/content/set_items_u7b.js"></script>
+<script src="../src/content/set_items_build.js"></script>
+<script src="../src/content/project_items.js"></script>
+<script src="../src/shared/practice_sets.js"></script>
+<script src="../src/shared/paste_guard.js"></script>
+<script src="../src/client/lesson_flow.js"></script>
+<script src="../src/shared/paste_print.js"></script>
+<script src="../src/client/paste_policy.js"></script>
+<script src="../src/client/start_help.js"></script>
+<script src="../src/client/feedback.js"></script>
+<script src="../src/client/py_runner.js"></script>
+<script src="../src/client/editor/build_tiles.js"></script>
+<script src="../src/client/editor/workbench.js"></script>
+<script src="../src/client/code_jump.js"></script>
+<script src="plants.js"></script>
+<script src="../src/client/infected_popup.js"></script>
+<script src="../src/client/new_skill_popup.js"></script>
+<script src="../src/client/page_open.js"></script>
+<script src="../src/client/demo_signal.js"></script>
+<script src="../demo/demo_units.js"></script>
+<script src="mock_api.js"></script>
+<script src="../demo/demo_after.js"></script>
+<script src="../src/shared/schedule.js"></script>
+<script src="../src/client/schedule_page.js"></script>
+<script src="recovery_panel.js"></script>
+<script src="lesson.js"></script>
+<script src="supports_ui.js"></script>
+<script src="../src/client/bonus_peek.js"></script>
+<script src="project.js"></script>
+<script src="mastery.js"></script>
+<script src="practice_set.js"></script>
+<script src="../src/shared/group_space.js"></script>
+<script src="group.js"></script>
+<script src="gold.js"></script>
+<script src="preview.js"></script>
+<script src="../src/client/teacher_solution.js"></script>
+<script src="runner.js"></script>
+</body>
+</html>

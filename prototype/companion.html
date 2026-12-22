@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="midnight">
+<head>
+<script src="../demo/student_work.js"></script>
+<script src="../demo/demo_boot.js"></script>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Class dashboard | Trellis</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<script src="../src/client/theme_boot.js"></script>
+<link rel="stylesheet" href="themes.css">
+<link rel="stylesheet" href="app.css">
+<link rel="stylesheet" href="companion.css">
+</head>
+<body class="companion">
+<a class="skip" href="#main">Skip to content</a>
+<header class="top c-top">
+  <a class="brand" id="brand" href="home.html"><svg class="brand-mark" viewBox="0 0 40 40" aria-hidden="true" focusable="false"><rect width="40" height="40" rx="10" fill="var(--brand-tile, var(--accent))"/><g fill="var(--brand-ink, var(--accent-ink))"><rect x="16.4" y="19.6" width="3.2" height="13.4" rx="1.2"/><rect x="20.6" y="26.4" width="3.2" height="6.6" rx="1.2"/><path d="M19.6 17.8 C19.2 12 15.4 8.2 9.6 7.8 C10 13.6 13.8 17.4 19.6 17.8 Z"/><path d="M20.6 24.6 C21 18.8 24.8 15 30.6 14.6 C30.2 20.4 26.4 24.2 20.6 24.6 Z"/></g></svg><span class="brand-name">trellis</span></a>
+  <span class="spacer"></span>
+  <button class="btn ghost small-top" type="button" id="hide" hidden title="Back to the class dashboard (Esc)">Hide <kbd>Esc</kbd></button>
+  <div class="hmenu" id="cmenu" hidden>
+    <button class="iconbtn" type="button" id="cmenu-btn" aria-label="Menu" title="Menu" aria-controls="cmenu-list" aria-expanded="false">&#9776;</button>
+    <ul class="hmenu-list" id="cmenu-list" hidden>
+      <li><button type="button" data-view="landing">Class dashboard <kbd>D</kbd></button></li>
+      <li><button type="button" data-view="materials">Instructional materials <kbd>M</kbd></button></li>
+      <li><button type="button" data-view="performance">Performance <kbd>P</kbd></button></li>
+      <li><button type="button" data-view="decks">Slide decks</button></li>
+      <li><a id="to-teach" href="teach.html">Teacher dashboard</a></li>
+    </ul>
+  </div>
+</header>
+
+<main class="wrap c-wrap" id="main" tabindex="-1">
+  <div class="loading" id="loading" role="status">Loading...</div>
+
+  <section class="panel gate" id="gate" hidden aria-labelledby="gate-h">
+    <h1 id="gate-h">This page is for the teacher.</h1>
+    <p class="lede">Sign in with the teacher's school account to see it.</p>
+  </section>
+
+  <section class="panel gate" id="failed" hidden aria-labelledby="failed-h">
+    <h1 id="failed-h">This page did not load.</h1>
+    <p class="lede">Check your connection, then try again.</p>
+    <button class="btn primary" type="button" id="retry">Try again</button>
+  </section>
+
+  <section class="c-view c-landing" id="landing" hidden aria-label="Class dashboard">
+    <div class="c-bar">
+      <div class="c-seg" role="group" aria-label="Show" id="panel-tabs">
+        <button type="button" data-panel="board">Leaderboard</button>
+        <button type="button" data-panel="stats">Class stats</button>
+        <button type="button" data-panel="welcome">Welcome</button>
+      </div>
+      <div class="c-seg c-periods" role="group" aria-label="Class period" id="periods"></div>
+    </div>
+
+    <div class="panel c-panel" id="panel-board" hidden>
+      <div class="c-panel-h"><h1>Leaderboard</h1><span class="c-sub" id="board-sub"></span></div>
+      <ol class="c-board" id="board"></ol>
+    </div>
+    <div class="panel c-panel" id="panel-stats" hidden>
+      <div class="c-panel-h"><h1>Class stats</h1><span class="c-sub" id="stats-sub"></span></div>
+      <div class="c-tiles" id="stats"></div>
+    </div>
+    <div class="panel c-panel c-welcome" id="panel-welcome" hidden>
+      <h1>Welcome to Trellis</h1>
+      <p class="lede" id="welcome-date"></p>
+      <p class="c-welcome-line">Open Trellis on your device and pick up where you left off.</p>
+    </div>
+
+    <div class="c-foot">
+      <span class="c-updated" id="updated" aria-live="polite"></span>
+      <label class="c-first">Opens on
+        <select id="first">
+          <option value="board">Leaderboard</option>
+          <option value="stats">Class stats</option>
+          <option value="welcome">Welcome</option>
+        </select>
+      </label>
+    </div>
+  </section>
+
+  <section class="c-view" id="view-performance" hidden aria-labelledby="perf-h">
+    <div class="c-bar">
+      <h1 class="c-view-h" id="perf-h">Performance</h1>
+      <div class="c-seg c-periods" role="group" aria-label="Class period" id="perf-periods"></div>
+    </div>
+    <div id="perf"></div>
+  </section>
+
+  <section class="c-view" id="view-materials" hidden aria-label="Instructional materials">
+    <div class="c-mtools" id="mtools">
+      <button class="btn small-top c-step" type="button" id="prev" aria-label="Previous lesson" title="Previous lesson (Left arrow)">&#8592;</button>
+      <select class="c-jump" id="jump" aria-label="Lesson"></select>
+      <button class="btn small-top c-step" type="button" id="next" aria-label="Next lesson" title="Next lesson (Right arrow)">&#8594;</button>
+      <span class="spacer"></span>
+      <label class="c-follow"><input type="checkbox" id="follow" checked> <span>Follow my demo window</span></label>
+      <button class="btn small-top" type="button" id="print">Print lesson plan</button>
+    </div>
+    <p class="c-followbar" id="followbar" role="status" aria-live="polite"></p>
+    <div class="c-grid" id="shell">
+      <nav class="c-toc" id="toc" aria-label="On this page"></nav>
+      <article class="c-lesson" id="lesson" aria-live="polite"></article>
+    </div>
+  </section>
+
+  <section class="c-view" id="view-decks" hidden aria-labelledby="decks-h">
+    <div class="c-bar"><h1 class="c-view-h" id="decks-h">Slide decks</h1></div>
+    <div class="panel c-panel">
+      <p class="c-coming">Coming later.</p>
+      <p>This is where each lesson's slide deck will live, next to its notes in Instructional materials.</p>
+    </div>
+  </section>
+</main>
+
+<script src="../src/shared/catalog.js"></script>
+<script src="../src/shared/question_view.js"></script>
+<script src="../src/shared/companion.js"></script>
+<script src="../src/shared/class_board.js"></script>
+<script src="../src/client/demo_period.js"></script>
+<script src="../src/client/teacher_solution.js"></script>
+<script src="../src/content/teacher_notes.js"></script>
+<script src="../src/shared/baseline.js"></script>
+<script src="../src/shared/insights.js"></script>
+<script src="../src/shared/check_in.js"></script>
+<script src="../src/client/demo_class.js"></script>
+<script>window.NO_MOCK_TOOLS = true;</script>
+<script src="../demo/demo_units.js"></script>
+<script src="mock_api.js"></script>
+<script src="../demo/demo_after.js"></script>
+<script src="companion.js"></script>
+</body>
+</html>

@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="midnight">
+<head>
+<script src="../demo/student_work.js"></script>
+<script src="../demo/demo_boot.js"></script>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Teacher | Trellis</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;600;700&family=JetBrains+Mono:wght@400;600&family=Fraunces:wght@600;700&family=Nunito:wght@400;700&family=Orbitron:wght@600;700&family=Rajdhani:wght@500;700&family=Inter:wght@400;700&family=Fredoka:wght@400;600;700&family=Outfit:wght@400;600;700&family=Quicksand:wght@500;700&family=Bebas+Neue&display=swap" rel="stylesheet">
+<script src="../src/client/theme_boot.js"></script>
+<link rel="stylesheet" href="themes.css">
+<link rel="stylesheet" href="app.css">
+<link rel="stylesheet" href="teach.css">
+<link rel="stylesheet" href="schedule.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="top">
+  <a class="brand" id="brand" href="home.html"><svg class="brand-mark" viewBox="0 0 40 40" aria-hidden="true" focusable="false"><rect width="40" height="40" rx="10" fill="var(--brand-tile, var(--accent))"/><g fill="var(--brand-ink, var(--accent-ink))"><rect x="16.4" y="19.6" width="3.2" height="13.4" rx="1.2"/><rect x="20.6" y="26.4" width="3.2" height="6.6" rx="1.2"/><path d="M19.6 17.8 C19.2 12 15.4 8.2 9.6 7.8 C10 13.6 13.8 17.4 19.6 17.8 Z"/><path d="M20.6 24.6 C21 18.8 24.8 15 30.6 14.6 C30.2 20.4 26.4 24.2 20.6 24.6 Z"/></g></svg><span class="brand-name">trellis</span></a>
+  <span class="crumbs">Teacher</span>
+  <span class="spacer"></span>
+  <a class="btn ghost small-top" id="to-companion" href="companion.html" target="g1s-companion">Teacher companion</a>
+  <a class="btn ghost small-top" id="to-home" href="home.html">Student view</a>
+  <button class="iconbtn" id="open-settings" aria-label="Settings" title="Settings" aria-controls="drawer" aria-expanded="false">&#9881;</button>
+</header>
+
+<main class="wrap teach" id="main" tabindex="-1">
+  <div class="loading" id="loading" role="status">Loading the class...</div>
+
+  <section class="panel gate" id="gate" hidden aria-labelledby="gate-h">
+    <h1 id="gate-h">This page is for the teacher.</h1>
+    <p class="lede">Sign in with the teacher's school account to see it.</p>
+    <a class="btn" id="gate-back" href="home.html">Back to studio</a>
+  </section>
+
+  <section class="panel gate" id="failed" hidden aria-labelledby="failed-h">
+    <h1 id="failed-h">The class did not load.</h1>
+    <p class="lede">Check your connection, then try again.</p>
+    <button class="btn primary" type="button" id="retry">Try again</button>
+  </section>
+
+  <div id="dash" hidden>
+    <div class="t-head">
+      <div>
+        <div class="label">Teacher dashboard</div>
+        <h1>Class overview</h1>
+        <p class="lede" id="updated" aria-live="polite"></p>
+        <p class="demo-note" id="demo-note" hidden>Demo class: fake students and fake data. Nothing here is saved.</p>
+      </div>
+      <div class="t-head-act">
+        <label class="period-pick"><span class="label">Show</span>
+          <select id="period"><option value="">All classes</option></select></label>
+        <button class="btn" type="button" id="open-questions">Questions</button>
+        <button class="btn" type="button" id="refresh">Refresh</button>
+      </div>
+    </div>
+
+    <div class="stats" id="stats"></div>
+
+    <section class="panel t-sec" id="sec-flags" aria-labelledby="flags-h">
+      <div class="panel-h">
+        <h2 id="flags-h">Paste flags</h2>
+        <span class="count-pill" id="flags-count"></span>
+      </div>
+      <div class="panel-b" id="flags"><p class="empty">Loading flags...</p></div>
+    </section>
+
+    <section class="panel t-sec" id="sec-pending" aria-labelledby="pending-h">
+      <div class="panel-h">
+        <h2 id="pending-h">Waiting for approval</h2>
+        <span class="count-pill" id="pending-count"></span>
+        <span class="spacer"></span>
+        <button class="btn primary small" type="button" id="approve-all" hidden>Approve all</button>
+      </div>
+      <div class="panel-b" id="pending"></div>
+    </section>
+
+    <section class="panel t-sec" id="sec-class" aria-labelledby="class-h">
+      <div class="panel-h">
+        <h2 id="class-h">Class</h2>
+        <span class="count-pill" id="class-count"></span>
+      </div>
+      <div class="table-wrap" id="class"></div>
+    </section>
+
+    <section class="panel t-sec" id="sec-codes" aria-labelledby="codes-h">
+      <div class="panel-h">
+        <h2 id="codes-h">Classes and codes</h2>
+      </div>
+      <div class="panel-b">
+        <div class="how-to"><p class="sec-note how-line">Students type a class code to make a codename.</p>
+          <details class="how"><summary>How this works</summary><ul>
+            <li>Once any class exists, the code is required.</li>
+            <li>Turn a code off to stop new sign-ups. Students already in the class stay.</li>
+          </ul></details></div>
+        <div id="codes"></div>
+        <form id="new-class" class="new-class" novalidate>
+          <label for="new-class-name" class="sr">New class name</label>
+          <input id="new-class-name" type="text" maxlength="40" placeholder="Period 1" autocomplete="off">
+          <button class="btn small" type="submit">Make class</button>
+          <span class="field-note" id="new-class-msg" role="status"></span>
+        </form>
+      </div>
+    </section>
+
+    <section class="panel t-sec" id="sec-schedule" aria-labelledby="schedule-h">
+      <div class="panel-h">
+        <h2 id="schedule-h">Schedule</h2>
+      </div>
+      <div class="panel-b">
+        <div class="how-to"><p class="sec-note how-line">Open a unit to set its due dates and lock.</p>
+          <details class="how"><summary>How this works</summary><ul>
+            <li>A unit locks 1 week after its last due date unless you pick another time.</li>
+            <li>After the lock, students can read the unit and run code, but checks and practice there do not save.</li>
+            <li>Practice sets and plant recovery stay open.</li>
+          </ul></details></div>
+        <div id="schedule"><p class="empty">Loading the schedule...</p></div>
+      </div>
+    </section>
+
+    <section class="panel t-sec" id="sec-groups" aria-labelledby="groups-h">
+      <div class="panel-h">
+        <h2 id="groups-h">Group rooms</h2>
+        <span class="count-pill" id="groups-count"></span>
+      </div>
+      <div class="panel-b">
+        <div class="how-to"><p class="sec-note how-line">One shared program per room. Add students, or give the group the room code.</p>
+          <details class="how"><summary>How this works</summary><ul>
+            <li>Up to 6 students join from their home screen with the code. They never see it again.</li>
+            <li>A save replaces the group's code for everyone (last save wins). Every save is a version with the saver's codename, and any version can be restored.</li>
+            <li>New rooms start open. Close a room to hide it from its members.</li>
+          </ul></details></div>
+        <div class="grp-pick">
+          <label class="period-pick"><span class="label">Assignment</span> <select id="grp-lesson"></select></label>
+          <span class="field-note" id="grp-class-note"></span>
+        </div>
+        <div id="grp-list" aria-live="polite"><p class="empty">Loading rooms...</p></div>
+        <form id="grp-form" class="grp-form" novalidate>
+          <div class="grp-form-h"><span class="label" id="grp-form-title">New room</span>
+            <button class="btn small ghost" type="button" id="grp-new" hidden>Make a new room instead</button></div>
+          <label for="grp-name" class="sr">Room name</label>
+          <input id="grp-name" type="text" maxlength="30" placeholder="Team Comet" autocomplete="off">
+          <fieldset class="grp-roster"><legend class="sr">Students in this room</legend><div id="grp-roster"></div></fieldset>
+          <div class="grp-form-act"><button class="btn small primary" type="submit" id="grp-save">Make room</button>
+            <span class="field-note" id="grp-msg" role="status"></span></div>
+        </form>
+        <div id="grp-versions" hidden></div>
+      </div>
+    </section>
+
+    <section class="panel t-sec" id="sec-help" aria-labelledby="help-h">
+      <div class="panel-h">
+        <h2 id="help-h">Which help helps</h2>
+      </div>
+      <div class="panel-b" id="help"><p class="empty">Loading help use...</p></div>
+    </section>
+
+    <div class="t-split">
+      <section class="panel t-sec" id="sec-lessons" aria-labelledby="lessons-h">
+        <div class="panel-h">
+          <h2 id="lessons-h">Lessons</h2>
+          <span class="spacer"></span>
+          <span class="legend"><i class="sw-passed"></i>Passed <i class="sw-tried"></i>Tried, not passed yet</span>
+        </div>
+        <div class="panel-b" id="lessons"></div>
+      </section>
+
+      <section class="panel t-sec" id="sec-health" aria-labelledby="health-h">
+        <div class="panel-h">
+          <h2 id="health-h">App health</h2>
+          <span class="count-pill" id="health-count"></span>
+        </div>
+        <div class="panel-b" id="health"><p class="empty">Loading app health...</p></div>
+      </section>
+
+      <section class="panel t-sec" id="sec-blocked" aria-labelledby="blocked-h">
+        <div class="panel-h">
+          <h2 id="blocked-h">Blocked names</h2>
+          <span class="count-pill" id="blocked-count"></span>
+        </div>
+        <div class="panel-b" id="blocked"></div>
+      </section>
+    </div>
+  </div>
+
+  <div id="questions" hidden>
+    <button class="btn small back" type="button" id="questions-back">&larr; Back to class</button>
+    <div class="t-head">
+      <div>
+        <div class="label">Questions</div>
+        <h1 id="q-title" tabindex="-1">Questions</h1>
+        <p class="lede">Every question as students see it. Read-only. Preview opens one question in the student view, and nothing there is saved.</p>
+      </div>
+      <div class="t-head-act">
+        <label class="period-pick"><span class="label">Show</span> <select id="q-pick"></select></label>
+      </div>
+    </div>
+    <div id="q-body" aria-live="polite"></div>
+  </div>
+
+  <div id="profile" hidden>
+    <button class="btn small back" type="button" id="profile-back">&larr; Back to class</button>
+    <div id="profile-body" aria-live="polite"></div>
+  </div>
+</main>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<div class="scrim" id="scrim"></div>
+<aside class="drawer" id="drawer" aria-label="Settings" aria-hidden="true"></aside>
+
+<script>window.NO_MOCK_TOOLS = true;</script>
+<script src="../src/client/editor/highlight.js"></script>
+<script src="../src/client/settings.js"></script>
+<script src="../src/client/codeify.js"></script>
+<script src="../src/shared/catalog.js"></script>
+<script src="../src/shared/insights.js"></script>
+<script src="../src/shared/baseline.js"></script>
+<script src="../src/shared/health.js"></script>
+<script src="../src/shared/group_space.js"></script>
+<script src="../src/shared/question_view.js"></script>
+<script src="../src/shared/check_in.js"></script>
+<script src="../src/client/demo_class.js"></script>
+<script src="../demo/demo_units.js"></script>
+<script src="mock_api.js"></script>
+<script src="../demo/demo_after.js"></script>
+<script src="../src/shared/schedule.js"></script>
+<script src="teach_schedule.js"></script>
+<script src="../src/client/teacher_solution.js"></script>
+<script src="teach.js"></script>
+</body>
+</html>
