@@ -82,7 +82,10 @@
   .end{max-width:560px;margin:14px auto 0;padding:14px 16px;border-radius:12px;border:var(--border);background:var(--surface2);display:flex;flex-direction:column;gap:10px}
   .end .row{display:flex;gap:8px;flex-wrap:wrap}
   .choice[aria-pressed="true"]{outline:2px solid var(--accent)}
-  .fbk.no{color:var(--muted)} .fbk:empty{display:none}
+  .fbk.no{color:var(--text);background:var(--surface2);border-color:color-mix(in srgb,var(--text) 25%,transparent)} .fbk:empty{display:none}
+  .bank .linkbtn{display:block;width:100%;text-align:left;padding:12px 14px;border-radius:10px;border:var(--border);background:var(--surface2);color:var(--text);font:inherit;font-weight:600;text-decoration:none;cursor:pointer}
+  .bank .linkbtn:hover{border-color:var(--accent)}
+  .bank .plan li{padding:0;border:0;background:none}
 </style>
 </head>
 <body>
@@ -102,10 +105,10 @@ var S = {
      '<div class="code">potions = 23\nprint("Full crates:", potions / 6)\nprint("Spare potions:", potions % 6)</div>' +
      '</div>',
   1: shell(1, "What it has to do",
-     "<h3>Your program has 3 jobs</h3><p class=\"tally\">2 of 3 are working already.</p>" +
-     '<div class="goal ok"><span class="ic">✓</span><div><b>Store how many potions there are</b><small>Working</small></div></div>' +
+     "<h3>Your program has 3 jobs</h3><p class=\"tally\">2 of 3 are working already. The order comes later.</p>" +
+     '<div class="goal ok"><span class="ic">✓</span><div><b>Count the potions left over</b><small>Working</small></div></div>' +
      '<div class="goal no"><span class="ic">?</span><div><b>Count only the full crates</b><small>Not yet: the check “Full crates” doesn\'t pass</small></div></div>' +
-     '<div class="goal ok"><span class="ic">✓</span><div><b>Count the potions left over</b><small>Working</small></div></div>',
+     '<div class="goal ok"><span class="ic">✓</span><div><b>Store how many potions there are</b><small>Working</small></div></div>',
      '<button class="btn primary">Look at the one that isn\'t working →</button>'),
   2: shell(2, "Zoom in",
      "<h3>Count only the full crates</h3>" +
@@ -131,10 +134,14 @@ var S = {
      '<p>Now look at your full-crates line. Which kind of division does it use?</p>',
      '<button class="btn ghost">Previous</button><button class="btn primary">Make a plan →</button>'),
   5: shell(5, "Make a plan",
-     "<h3>Put the jobs in order</h3><p>Tap them in the order your program should do them.</p>" +
-     '<ol class="plan"><li><span class="n">1</span>Store how many potions there are<span class="grip">⋮⋮</span></li><li><span class="n">2</span>Count only the full crates<span class="grip">⋮⋮</span></li><li class="drop">Tap the next job</li></ol>' +
-     '<div class="bank"><ol class="plan"><li><button type="button" class="linkbtn" data-plan>Count the potions left over</button></li></ol></div>',
-     '<button class="btn ghost">Previous</button><button class="btn primary">Back to my code</button>'),
+     "<h3>Put the 3 jobs in order</h3><p>Tap each job in the order your program should do it.</p>" +
+     '<ol class="plan slots"><li class="drop" data-slot="0"><span class="n">1</span>&nbsp;</li><li class="drop" data-slot="1"><span class="n">2</span>&nbsp;</li><li class="drop" data-slot="2"><span class="n">3</span>&nbsp;</li></ol>' +
+     '<div class="bank"><ol class="plan">' +
+       '<li><button type="button" class="linkbtn" data-plan="2">Count the potions left over</button></li>' +
+       '<li><button type="button" class="linkbtn" data-plan="0">Store how many potions there are</button></li>' +
+       '<li><button type="button" class="linkbtn" data-plan="1">Count only the full crates</button></li></ol></div>' +
+     '<div class="fbk" aria-live="polite"></div>',
+     '<button class="btn ghost">Previous</button><button class="btn ghost" data-reset>Start over</button><button class="btn primary" data-done disabled>Back to my code</button>'),
   6: '<div class="page"><div class="label">Practice · Build: Potion Crates</div>' +
      '<div class="pin"><div class="pin-h">📌 Your plan<span class="label">2 of 3 working</span></div><ol>' +
      '<li class="ok"><span class="ic">✓</span><span>Store how many potions there are</span></li>' +
@@ -166,12 +173,21 @@ root.addEventListener("click", function (ev) {
     return;
   }
   if (b.hasAttribute("data-plan")) {
-    var drop = root.querySelector(".plan li.drop");
-    drop.className = ""; drop.innerHTML = '<span class="n">3</span>Count the potions left over<span class="grip">⋮⋮</span>';
-    b.closest(".bank").remove(); return;
+    var slot = root.querySelector(".slots li.drop"); if (!slot) return;
+    slot.className = "placed"; slot.setAttribute("data-job", b.getAttribute("data-plan"));
+    slot.innerHTML = '<span class="n">' + (+slot.getAttribute("data-slot") + 1) + "</span>" + b.textContent;
+    b.closest("li").remove();
+    if (!root.querySelector(".slots li.drop")) {
+      var ok = Array.prototype.every.call(root.querySelectorAll(".slots li"), function (li) { return li.getAttribute("data-job") === li.getAttribute("data-slot"); });
+      var fb = root.querySelector(".ov .fbk"); fb.className = "fbk" + (ok ? "" : " no");
+      fb.textContent = ok ? "That's the order. The plan goes with you back to your code." : "Not quite. What does Python need before it can count anything? Start over and try again.";
+      root.querySelector("[data-done]").disabled = !ok;
+    }
+    return;
   }
+  if (b.hasAttribute("data-reset")) { draw(); return; }
   if (s === 0 && b.closest(".nudge")) { s = 1; draw(); return; }
-  if (b.classList.contains("primary") && b.closest(".foot") && s >= 1 && s <= 5) { s = s + 1; draw(); return; }
+  if (b.classList.contains("primary") && !b.disabled && b.closest(".foot") && s >= 1 && s <= 5) { s = s + 1; draw(); return; }
   if (b.classList.contains("ghost") && /Previous/.test(b.textContent) && s > 1) { s = s - 1; draw(); return; }
 });
 document.addEventListener("keydown", function (e) { if (e.key === "Escape" && s >= 1 && s <= 5) { s = 0; draw(); } });
