@@ -41,4 +41,8 @@ This repository is the public, browser-only demo. It is a built copy, not the so
 
 Designed and built by Jay Fox. More work at [jayfox.design](https://jayfox.design).
 
-All rights reserved. The code here is shared to show the work, not for reuse.
+## License
+
+Copyright (c) 2026 Jay Fox. **All rights reserved.** This is not open source. The code is here so you can see and try
+the work. You may not copy, reuse, modify, redistribute or host it, in whole or in part, without my written
+permission. See [LICENSE](LICENSE).
