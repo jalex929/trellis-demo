@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 40 40" role="img" aria-label="Trellis">
+  <!-- Icon B: two leaves on two short stems (an abstract l and i). Colors follow the theme:
+       --accent for the tile, --accent-ink for the sprout. Fallbacks are the Midnight theme. -->
+  <rect width="40" height="40" rx="10" fill="var(--accent, #c8f24a)"/>
+  <g fill="var(--accent-ink, #10160a)">
+    <rect x="16.4" y="19.6" width="3.2" height="13.4" rx="1.2"/>
+    <rect x="20.6" y="26.4" width="3.2" height="6.6" rx="1.2"/>
+    <path d="M19.6 17.8 C19.2 12 15.4 8.2 9.6 7.8 C10 13.6 13.8 17.4 19.6 17.8 Z"/>
+    <path d="M20.6 24.6 C21 18.8 24.8 15 30.6 14.6 C30.2 20.4 26.4 24.2 20.6 24.6 Z"/>
+  </g>
+</svg>
